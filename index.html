@@ -1,0 +1,13 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beranda — Cuaca Heler</title><link rel="stylesheet" href="css/app.css"></head><body data-page="beranda">
+<header><div class="wrap"><h1>Monitoring Cuaca Heler Haji Hamzah</h1><nav aria-label="Menu utama">
+<a href="index.html" aria-current="page">Beranda</a><a href="peringatan.html">Peringatan</a><a href="pengaturan.html">Pengaturan</a><button id="tema" type="button">Tema</button></nav></div></header>
+<main><div class="wrap"><div id="banner" class="banner" role="status" aria-live="polite">Memuat…</div>
+<div class="card"><div class="muted">Hari penjemuran terbaik (7 hari ke depan)</div><div id="terbaik" style="font-size:1.3rem;font-weight:700">…</div><div id="status" class="muted msg"></div></div>
+<h2>Rekomendasi 7 hari</h2><div id="hari" class="days"></div>
+<h2 id="jdl">Detail</h2><div class="card"><p id="cat" class="muted"></p><div class="tw"><table><thead><tr><th>Kriteria</th><th>Nilai</th><th>Normalisasi</th><th>Bobot</th></tr></thead><tbody id="tbk"></tbody></table></div></div>
+<h2>Prakiraan per jam</h2><div class="card"><p class="muted">Area hijau = jam penjemuran.</p><div class="chart"><canvas id="cHujan" role="img" aria-label="Grafik probabilitas dan curah hujan per jam"></canvas></div><div class="chart" style="margin-top:16px"><canvas id="cSuhu" role="img" aria-label="Grafik suhu dan kelembapan per jam"></canvas></div></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="js/config.js"></script><script src="js/app.js"></script></body></html>

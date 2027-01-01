@@ -1,0 +1,14 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengaturan — Cuaca Heler</title><link rel="stylesheet" href="css/app.css"></head><body data-page="pengaturan">
+<header><div class="wrap"><h1>Monitoring Cuaca Heler Haji Hamzah</h1><nav aria-label="Menu utama">
+<a href="index.html">Beranda</a><a href="peringatan.html">Peringatan</a><a href="pengaturan.html" aria-current="page">Pengaturan</a><button id="tema" type="button">Tema</button></nav></div></header>
+<main><div class="wrap"><section id="login" class="card" hidden><h2 style="margin-top:0">Masuk admin</h2><form id="formLogin"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required><label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password" required><p><button class="primary" type="submit">Masuk</button></p><div id="msgLogin" class="msg" role="status"></div></form></section>
+<div id="admin" hidden><div class="row"><span class="muted">Masuk sebagai <span id="user"></span></span><button id="keluar" type="button">Keluar</button></div>
+<h2>Pengaturan umum</h2><div class="card"><div id="fPeng"></div><p><button id="simPeng" class="primary" type="button">Simpan</button></p><div id="msgPeng" class="msg" role="status"></div></div>
+<h2>Bobot kriteria SAW</h2><div class="card"><div id="fKrit"></div><p class="muted">Jumlah bobot harus 1,00.</p><button id="simKrit" class="primary" type="button">Simpan</button><div id="msgKrit" class="msg" role="status"></div></div>
+<h2>Aturan peringatan</h2><div class="card"><div id="fAtur"></div><p><button id="simAtur" class="primary" type="button">Simpan</button></p><div id="msgAtur" class="msg" role="status"></div></div>
+<h2>Penerima notifikasi WhatsApp</h2><div class="card"><div class="tw"><table><thead><tr><th>Nama</th><th>Nomor</th><th>Status</th><th></th></tr></thead><tbody id="tbUser"></tbody></table></div>
+<form id="formUser"><label for="uNama">Nama</label><input id="uNama" required><label for="uNo">Nomor WhatsApp</label><input id="uNo" inputmode="tel" required><label><input id="uSetuju" type="checkbox"> Penerima sudah menyetujui menerima notifikasi</label><p><button class="primary" type="submit">Tambah</button></p><div id="msgUser" class="msg" role="status"></div></form></div></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script><script src="js/app.js"></script></body></html>

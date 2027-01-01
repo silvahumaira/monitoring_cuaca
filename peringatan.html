@@ -1,0 +1,10 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peringatan — Cuaca Heler</title><link rel="stylesheet" href="css/app.css"></head><body data-page="peringatan">
+<header><div class="wrap"><h1>Monitoring Cuaca Heler Haji Hamzah</h1><nav aria-label="Menu utama">
+<a href="index.html">Beranda</a><a href="peringatan.html" aria-current="page">Peringatan</a><a href="pengaturan.html">Pengaturan</a><button id="tema" type="button">Tema</button></nav></div></header>
+<main><div class="wrap"><div id="banner" class="banner" role="status" aria-live="polite">Memuat…</div>
+<h2>Aturan peringatan</h2><div class="card tw"><table><thead><tr><th>Nama</th><th>Ambang peluang hujan</th><th>Status</th></tr></thead><tbody id="aturan"></tbody></table></div>
+<h2>Riwayat peringatan</h2><div class="card tw"><table><thead><tr><th>Dibuat</th><th>Untuk tanggal</th><th>Saluran</th><th>Status dan pesan</th></tr></thead><tbody id="riwayat"></tbody></table></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script><script src="js/app.js"></script></body></html>
