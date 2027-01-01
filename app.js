@@ -23,6 +23,32 @@ function pasangTema(){var b=$("tema");if(!b)return;b.addEventListener("click",fu
  var cur=document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
  var nx=cur==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",nx);try{localStorage.setItem("tema",nx);}catch(e){}});}
 
+
+var NS="http://www.w3.org/2000/svg";
+function sv(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function sun(g,cx,cy,r,ray){g.appendChild(sv("circle",{cx:cx,cy:cy,r:r,fill:"#f5a623"}));
+ for(var i=0;i<8;i++){var a=i*Math.PI/4;g.appendChild(sv("line",{x1:cx+Math.cos(a)*(r+3),y1:cy+Math.sin(a)*(r+3),x2:cx+Math.cos(a)*(r+ray),y2:cy+Math.sin(a)*(r+ray),stroke:"#f5a623","stroke-width":2.5,"stroke-linecap":"round"}));}}
+function cloud(g,fill){g.appendChild(sv("path",{d:"M14 38h21a8.5 8.5 0 0 0 .8-17A11.5 11.5 0 0 0 13.6 23 7.4 7.4 0 0 0 14 38z",fill:fill}));}
+function ikon(k,px){var s=sv("svg",{viewBox:"0 0 48 48",width:px||48,height:px||48,"class":"ic","aria-hidden":"true"});
+ if(k==="cerah"){sun(s,24,24,9,5);}
+ else if(k==="cerah berawan"){sun(s,18,17,7,4);cloud(s,"#dfe7ef");}
+ else if(k==="berawan"){cloud(s,"#9fb3c8");}
+ else{cloud(s,k==="hujan"?"#6b7f95":"#8a9db2");var n=k==="hujan"?3:2;for(var i=0;i<n;i++){var x=18+i*8;s.appendChild(sv("line",{x1:x,y1:40,x2:x-2,y2:46,stroke:"#3b82b6","stroke-width":2.5,"stroke-linecap":"round"}));}}
+ return s;}
+function kondisi(awan,prob,mm){if(mm>=5||prob>=80)return "hujan";if(mm>=0.5||prob>=50)return "hujan ringan";
+ if(awan==null)return "cerah berawan";if(awan<25)return "cerah";if(awan<60)return "cerah berawan";return "berawan";}
+function judul(k){return k.charAt(0).toUpperCase()+k.slice(1);}
+function kondisiHari(t,jam,h){var r=jam.filter(function(x){var s=String(x.waktu);if(s.slice(0,10)!==t)return false;var hh=parseInt(s.slice(11,13),10);return hh>=6&&hh<=18;});
+ var aw=r.filter(function(x){return x.tutupan_awan!=null;}),av=aw.length?aw.reduce(function(a,x){return a+Number(x.tutupan_awan);},0)/aw.length:null;
+ return kondisi(av,h.prob_hujan_maks||0,h.curah_hujan_total||0);}
+function kartuKini(jam,harian){var box=$("kini");if(!box)return;clear(box);var now=nowJakarta(),t=now.slice(0,10),hh=now.slice(11,13);
+ var r=jam.filter(function(x){var s=String(x.waktu);return s.slice(0,10)===t&&s.slice(11,13)===hh;})[0];if(!r){box.appendChild(el("span",{},["Data cuaca saat ini belum tersedia."]));return;}
+ var k=kondisi(r.tutupan_awan,r.prob_hujan||0,r.curah_hujan||0);var ic=ikon(k,72);ic.style.margin="0";box.appendChild(ic);
+ box.appendChild(el("div",{},[el("div",{class:"big"},[Math.round(r.suhu)+"°C"]),el("div",{class:"lab"},[judul(k)]),el("div",{},["Heler Haji Hamzah, IV Koto Hilie"])]));
+ box.appendChild(el("div",{class:"st"},[el("span",{},["Kelembapan"]),el("b",{},[Math.round(r.kelembapan)+"%"]),el("span",{},["Peluang hujan"]),el("b",{},[Math.round(r.prob_hujan||0)+"%"]),el("span",{},["Tutupan awan"]),el("b",{},[r.tutupan_awan==null?"-":Math.round(r.tutupan_awan)+"%"])]));}
+function stripHari(saw,harian,jam){var box=$("prak");if(!box)return;clear(box);
+ saw.forEach(function(r){var h=harian.filter(function(x){return x.tanggal===r.tanggal;})[0]||{};var k=kondisiHari(r.tanggal,jam,h);
+  box.appendChild(el("div",{class:"it"},[el("div",{class:"muted"},[fmtTgl(r.tanggal)]),ikon(k,44),el("b",{},[h.suhu_maks!=null?Math.round(h.suhu_maks)+"°C":"-"]),el("div",{class:"muted"},[judul(k)])]));});}
 function peringatanLive(jam,aturan,m){
  var now=nowJakarta(),tgl=now.slice(0,10),h=parseInt(now.slice(11,13),10),w=jamJendela(m),hasil=[];
  var aktif=(aturan||[]).filter(function(a){return a.aktif;});
@@ -53,8 +79,10 @@ async function beranda(){
  var saw=q[0].data||[],harian=q[1].data||[],jam=q[2].data||[],kr=q[3].data||[];
  var today=nowJakarta().slice(0,10);saw=saw.filter(function(r){return r.tanggal>=today;}).slice(0,7);
  banner($("banner"),peringatanLive(jam,d.aturan,d.m));
+ kartuKini(jam,harian);
  if(!saw.length){st.textContent="Belum ada hasil perhitungan. Tunggu pembaruan otomatis berikutnya.";return;}
  st.textContent="Dihitung pada "+fmtWaktu(saw[0].dihitung_pada)+" (data Open-Meteo).";
+ stripHari(saw,harian,jam);
  var best=saw.filter(function(r){return r.peringkat===1;})[0]||saw[0];
  $("terbaik").textContent=fmtTgl(best.tanggal)+" — skor "+n2(best.skor,3)+" ("+(best.kategori||"-")+")";
  var box=$("hari");clear(box);var sel=best.tanggal;
