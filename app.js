@@ -35,17 +35,25 @@ function ikon(k,px){var s=sv("svg",{viewBox:"0 0 48 48",width:px||48,height:px||
  else if(k==="berawan"){cloud(s,"#9fb3c8");}
  else{cloud(s,k==="hujan"?"#6b7f95":"#8a9db2");var n=k==="hujan"?3:2;for(var i=0;i<n;i++){var x=18+i*8;s.appendChild(sv("line",{x1:x,y1:40,x2:x-2,y2:46,stroke:"#3b82b6","stroke-width":2.5,"stroke-linecap":"round"}));}}
  return s;}
-function kondisi(awan,prob,mm){if(mm>=5||prob>=80)return "hujan";if(mm>=0.5||prob>=50)return "hujan ringan";
- if(awan==null)return "cerah berawan";if(awan<25)return "cerah";if(awan<60)return "cerah berawan";return "berawan";}
+function kondisi(awan,prob,mm,harian){
+ var lebat=harian?10:2,ringan=harian?1:0.2;
+ if(mm>=lebat)return "hujan";if(mm>=ringan)return "hujan ringan";
+ if(awan==null)return prob>=60?"berawan":"cerah berawan";
+ if(awan<25)return "cerah";if(awan<60)return "cerah berawan";return "berawan";}
 function judul(k){return k.charAt(0).toUpperCase()+k.slice(1);}
 function kondisiHari(t,jam,h){var r=jam.filter(function(x){var s=String(x.waktu);if(s.slice(0,10)!==t)return false;var hh=parseInt(s.slice(11,13),10);return hh>=6&&hh<=18;});
  var aw=r.filter(function(x){return x.tutupan_awan!=null;}),av=aw.length?aw.reduce(function(a,x){return a+Number(x.tutupan_awan);},0)/aw.length:null;
- return kondisi(av,h.prob_hujan_maks||0,h.curah_hujan_total||0);}
-function kartuKini(jam,harian){var box=$("kini");if(!box)return;clear(box);var now=nowJakarta(),t=now.slice(0,10),hh=now.slice(11,13);
+ return kondisi(av,h.prob_hujan_maks||0,h.curah_hujan_total||0,true);}
+function kartuKini(jam,harian,lok){var box=$("kini");if(!box)return;clear(box);var now=nowJakarta(),t=now.slice(0,10),hh=now.slice(11,13);
  var r=jam.filter(function(x){var s=String(x.waktu);return s.slice(0,10)===t&&s.slice(11,13)===hh;})[0];if(!r){box.appendChild(el("span",{},["Data cuaca saat ini belum tersedia."]));return;}
  var k=kondisi(r.tutupan_awan,r.prob_hujan||0,r.curah_hujan||0);var ic=ikon(k,72);ic.style.margin="0";box.appendChild(ic);
  box.appendChild(el("div",{},[el("div",{class:"big"},[Math.round(r.suhu)+"°C"]),el("div",{class:"lab"},[judul(k)]),el("div",{},["Heler Haji Hamzah, IV Koto Hilie"])]));
- box.appendChild(el("div",{class:"st"},[el("span",{},["Kelembapan"]),el("b",{},[Math.round(r.kelembapan)+"%"]),el("span",{},["Peluang hujan"]),el("b",{},[Math.round(r.prob_hujan||0)+"%"]),el("span",{},["Tutupan awan"]),el("b",{},[r.tutupan_awan==null?"-":Math.round(r.tutupan_awan)+"%"])]));}
+ box.appendChild(el("div",{class:"st"},[el("span",{},["Kelembapan"]),el("b",{},[Math.round(r.kelembapan)+"%"]),el("span",{},["Peluang hujan"]),el("b",{},[Math.round(r.prob_hujan||0)+"%"]),el("span",{},["Tutupan awan"]),el("b",{},[r.tutupan_awan==null?"-":Math.round(r.tutupan_awan)+"%"])]));
+ if(lok&&lok.lintang!=null&&lok.bujur!=null){var st=box.querySelector(".st"),w=el("b",{},["…"]),p=el("b",{},["…"]);
+  st.appendChild(el("span",{},["Angin"]));st.appendChild(w);st.appendChild(el("span",{},["Tekanan udara"]));st.appendChild(p);
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(lok.lintang)+"&longitude="+encodeURIComponent(lok.bujur)+"&current=wind_speed_10m,surface_pressure&wind_speed_unit=kmh&timezone=Asia%2FJakarta")
+   .then(function(x){return x.json();}).then(function(o){var c=o.current||{};w.textContent=c.wind_speed_10m!=null?Math.round(c.wind_speed_10m)+" km/jam":"-";p.textContent=c.surface_pressure!=null?Math.round(c.surface_pressure)+" hPa":"-";})
+   .catch(function(){w.textContent="-";p.textContent="-";});}}
 function stripHari(saw,harian,jam){var box=$("prak");if(!box)return;clear(box);
  saw.forEach(function(r){var h=harian.filter(function(x){return x.tanggal===r.tanggal;})[0]||{};var k=kondisiHari(r.tanggal,jam,h);
   box.appendChild(el("div",{class:"it"},[el("div",{class:"muted"},[fmtTgl(r.tanggal)]),ikon(k,44),el("b",{},[h.suhu_maks!=null?Math.round(h.suhu_maks)+"°C":"-"]),el("div",{class:"muted"},[judul(k)])]));});}
@@ -79,15 +87,19 @@ async function beranda(){
  var saw=q[0].data||[],harian=q[1].data||[],jam=q[2].data||[],kr=q[3].data||[];
  var today=nowJakarta().slice(0,10);saw=saw.filter(function(r){return r.tanggal>=today;}).slice(0,7);
  banner($("banner"),peringatanLive(jam,d.aturan,d.m));
- kartuKini(jam,harian);
+ kartuKini(jam,harian,d.lok);
  if(!saw.length){st.textContent="Belum ada hasil perhitungan. Tunggu pembaruan otomatis berikutnya.";return;}
  st.textContent="Dihitung pada "+fmtWaktu(saw[0].dihitung_pada)+" (data Open-Meteo).";
  stripHari(saw,harian,jam);
  var best=saw.filter(function(r){return r.peringkat===1;})[0]||saw[0];
- $("terbaik").textContent=fmtTgl(best.tanggal)+" — skor "+n2(best.skor,3)+" ("+(best.kategori||"-")+")";
+ var layak=saw.filter(function(r){return (r.kategori||"").toLowerCase().indexOf("kurang")<0;});
+ var pil=layak.length?layak.sort(function(a,b){return a.peringkat-b.peringkat;})[0]:null;
+ if(pil){best=pil;$("tbLabel").textContent="Hari penjemuran terbaik (7 hari ke depan)";$("terbaik").textContent=fmtTgl(best.tanggal)+" — skor "+n2(best.skor,3)+" ("+(best.kategori||"-")+")";}
+ else{$("tbLabel").textContent="Belum ada hari yang layak untuk menjemur. Hari yang relatif paling baik:";$("terbaik").textContent=fmtTgl(best.tanggal)+" — skor "+n2(best.skor,3)+" (tetap "+(best.kategori||"kurang sesuai")+")";}
+ var sudahBest=!!pil;
  var box=$("hari");clear(box);var sel=best.tanggal;
  function pilih(t){sel=t;Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false");});detail(t);}
- saw.forEach(function(r){var b=el("button",{class:"day"+(r.tanggal===best.tanggal?" best":""),"aria-pressed":"false","data-t":r.tanggal},[
+ saw.forEach(function(r){var b=el("button",{class:"day"+(sudahBest&&r.tanggal===best.tanggal?" best":""),"aria-pressed":"false","data-t":r.tanggal},[
   el("div",{class:"tgl"},[fmtTgl(r.tanggal)]),el("div",{class:"skor"},[n2(r.skor,3)]),badge(r.kategori),el("div",{class:"muted"},["Peringkat "+r.peringkat])]);
   b.addEventListener("click",function(){pilih(r.tanggal);});box.appendChild(b);});
  function detail(t){
